@@ -250,4 +250,10 @@ git ls-remote origin $(git branch --show-current)
 
 ---
 
+## Despliegue (DEPLOY.md)
+- `DEPLOY.md` (este repo) — procedimiento de despliegue, hardening del servidor y regla de máquina (`.37` = producción, aprobar antes de tocar contenedores; otro equipo = desarrollo sin riesgo).
+- `AGENTS.md` ↔ `DEPLOY.md`: se consultan mutuamente. `/home/dev/Projects/servidor_local/AGENTS.md` es prioritario para infraestructura compartida.
+
+---
+
 **⚠️ NO EXCEPCIONES:** Si no haces commit+push+dump, el trabajo no existe para el equipo ni para la historia. El repo local NO es backup.
