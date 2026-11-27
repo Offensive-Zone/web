@@ -305,17 +305,28 @@ p{margin:0}
   max-width:340px;
   margin-left:auto;
 }
-.network-diagram{
-  aspect-ratio:4/5;
+.finding{
   border:1px solid var(--line);
   border-radius:2px;
   background:var(--panel-2);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:14px;
+  padding:20px 18px;
 }
-.network-diagram svg{width:100%;height:100%}
+.finding-head{
+  display:flex; justify-content:space-between; align-items:center;
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.06em;
+}
+.finding-id{color:var(--muted)}
+.finding-sev{
+  color:var(--flare); border:1px solid var(--flare-dim); background:var(--flare-dim);
+  padding:3px 8px; border-radius:2px;
+}
+.finding h3{font-family:var(--body); font-weight:600; font-size:17px; line-height:1.35; margin:16px 0 14px; color:var(--paper)}
+.finding dl{margin:0; display:grid; gap:4px}
+.finding dt{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--muted-dim); margin-top:10px;
+}
+.finding dd{margin:0; color:var(--muted); font-size:13.5px; line-height:1.5}
 .id-caption{
   display:flex; justify-content:space-between; align-items:center;
   padding-top:14px;
@@ -379,51 +390,33 @@ p{margin:0}
 }
 .about-coords span{color:var(--secure)}
 
-/* ---------- team ---------- */
-.team-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,320px));
-  gap:28px;
-  margin-top:56px;
-}
-@media (max-width:640px){ .team-grid{grid-template-columns:1fr} }
-
-.team-card{
+/* ---------- founder ---------- */
+.founder-card{
   border:1px solid var(--line);
   background:var(--panel);
-  padding:14px;
+  padding:28px;
   border-radius:4px;
+  margin-top:56px;
 }
-.team-photo{
-  aspect-ratio:4/5;
-  border-radius:2px;
-  overflow:hidden;
-  border:1px solid var(--line);
+.founder-caption{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.05em;
+  color:var(--muted); text-transform:uppercase;
 }
-.team-photo img{
-  width:100%; height:100%; object-fit:cover; display:block;
+.founder-name{
+  font-family:var(--display); font-weight:700; font-size:22px; color:var(--paper);
+  margin-top:10px;
 }
-.team-caption{
-  display:flex; justify-content:space-between; align-items:center;
-  padding-top:14px;
-  font-family:var(--mono);
-  font-size:11.5px;
-  letter-spacing:.05em;
-  color:var(--muted);
-  text-transform:uppercase;
+.founder-bio{color:var(--muted); font-size:15px; margin-top:6px}
+.founder-creds{
+  list-style:none; padding:0; margin:20px 0 8px;
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 24px;
 }
-.team-caption .tag{
-  display:inline-flex; align-items:center; gap:6px;
-  color:var(--secure);
+@media (max-width:640px){ .founder-creds{grid-template-columns:1fr} }
+.founder-creds li{
+  display:flex; gap:10px; align-items:flex-start;
+  color:var(--paper); font-size:14px; line-height:1.5;
 }
-.team-caption .tag svg{width:11px;height:11px}
-.team-name{
-  font-family:var(--display); font-weight:700; font-size:17px; color:var(--paper);
-  margin-top:12px;
-}
-.team-bio{
-  color:var(--muted); font-size:13.5px; line-height:1.55; margin-top:8px;
-}
+.founder-creds svg{width:13px; height:13px; color:var(--secure); flex:none; margin-top:4px}
 .team-link{
   display:inline-flex; align-items:center; gap:6px;
   margin-top:12px;
@@ -437,7 +430,7 @@ p{margin:0}
    ============================================================ */
 .services-grid{
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(2,1fr);
   gap:1px;
   background:var(--line);
   border:1px solid var(--line);
@@ -462,14 +455,6 @@ p{margin:0}
 }
 .service-card p{color:var(--muted); font-size:14.5px; line-height:1.65}
 .service-card .icon{width:26px;height:26px;color:var(--flare)}
-.service-card.new-service{position:relative}
-.service-card.new-service::before{
-  content:attr(data-badge);
-  position:absolute; top:14px; right:16px;
-  font-family:var(--mono); font-size:9.5px; letter-spacing:.1em;
-  color:var(--secure); border:1px solid var(--secure-dim); background:var(--secure-dim);
-  padding:3px 7px; border-radius:2px;
-}
 
 /* ============================================================
    PROCESS
@@ -542,27 +527,23 @@ p{margin:0}
 .compliance-badge svg{width:15px;height:15px; color:var(--secure)}
 
 /* ============================================================
-   TESTIMONIAL
+   OFFER
    ============================================================ */
-.testimonial{
+.offer{
   border:1px solid var(--line);
   border-left:2px solid var(--flare);
   border-radius:2px;
   padding:36px 40px;
   background:var(--panel);
 }
-.testimonial p.quote{
-  font-family:var(--display);
-  font-size:clamp(19px,2.4vw,25px);
-  font-weight:500;
-  line-height:1.45;
-  color:var(--paper);
-  margin-bottom:22px;
-}
-.testimonial .who{
-  font-family:var(--mono); font-size:12.5px; color:var(--muted-dim); letter-spacing:.04em;
-}
-.testimonial .who span{color:var(--secure)}
+@media (max-width:600px){ .offer{padding:28px 22px} }
+.offer h2{font-size:clamp(24px,3.2vw,34px); margin-bottom:10px}
+.offer-sub{color:var(--muted); font-size:17px; max-width:60ch}
+.offer-list{list-style:none; padding:0; margin:26px 0 30px; display:grid; gap:12px}
+.offer-list li{display:flex; gap:12px; align-items:flex-start; color:var(--paper); font-size:15.5px; line-height:1.5}
+.offer-list svg{width:14px; height:14px; color:var(--secure); flex:none; margin-top:5px}
+.offer-actions{display:flex; gap:16px; flex-wrap:wrap}
+.offer-note{margin-top:16px; font-family:var(--mono); font-size:11.5px; color:var(--muted-dim); letter-spacing:.04em}
 
 /* ============================================================
    CONTACT

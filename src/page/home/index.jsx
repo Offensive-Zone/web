@@ -5,7 +5,7 @@ import AboutUs from "./aboutus";
 import Expertise from "./expertise";
 import Methodology from "./methodology";
 import WhyChooseUs from "./whyChooseUs";
-import Testimonial from "./testimonial";
+import Offer from "./offer";
 import ContactForm from "./ContactForm";
 
 const Home = () => {
@@ -38,7 +38,7 @@ const Home = () => {
       <Expertise />
       <Methodology />
       <WhyChooseUs />
-      <Testimonial />
+      <Offer />
       <ContactForm />
     </main>
   );
