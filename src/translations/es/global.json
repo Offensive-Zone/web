@@ -184,6 +184,8 @@
         "success": "Mensaje enviado con éxito. Le responderemos pronto.",
         "error": "Algo salió mal. Intente de nuevo.",
         "network-error": "Error de red. Intente de nuevo.",
+        "invalid": "Completa todos los campos con un correo válido.",
+        "verify": "Completa la verificación e inténtalo de nuevo.",
         "location-label": "Ubicación",
         "location-value": "Calle 143, Bucaramanga, Santander, Colombia",
         "email-label": "Correo",

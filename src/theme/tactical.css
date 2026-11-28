@@ -687,3 +687,7 @@ footer{
   .nav-cta .btn-ghost{display:none}
   .nav-toggle{display:block}
 }
+
+/* Contact form: honeypot (off-screen, not display:none so bots still fill it) and Turnstile */
+.hp-field{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.turnstile-box{margin:4px 0 16px}

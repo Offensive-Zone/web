@@ -160,7 +160,7 @@ docker run --rm -v /home/dev/Projects/web:/app -w /app \
 - MUI `sx` prop / theme for styling; no CSS-in-JS libs beyond emotion (already MUI's dependency), keep `src/index.css` minimal/global-only.
 - All user-facing copy goes through i18next — add new strings to **both** `en/global.json` and `es/global.json`, never hardcode text in components.
 - Keep components under `src/page/home/` focused on one section each; shared/reusable pieces go in `src/components/`.
-- Worker responses always set CORS headers (`Access-Control-Allow-Origin: *`) and a JSON content-type — match the existing error/response shape in `workers/form-handler/src/index.js` rather than inventing a new one.
+- Worker responses always set a JSON content-type; CORS is limited to an allowlist of origins (`ALLOWED_ORIGINS`, defaults in the worker), never `*`. The worker also validates input, drops honeypot submissions (`website` field), rate-limits per IP and verifies Turnstile when `TURNSTILE_SECRET` is set — match the existing error/response shape in `workers/form-handler/src/index.js` rather than inventing a new one.
 - Secrets (`ACCOUNT_ID`, `CF_TOKEN`) are Wrangler secrets/env vars — never hardcode or commit them.
 
 ## Working agreement

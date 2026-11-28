@@ -184,6 +184,8 @@
         "success": "Message sent successfully. We'll get back to you soon.",
         "error": "Something went wrong. Please try again.",
         "network-error": "Network error. Please try again.",
+        "invalid": "Please fill in all fields with a valid email.",
+        "verify": "Please complete the verification and try again.",
         "location-label": "Location",
         "location-value": "Calle 143, Bucaramanga, Santander, Colombia",
         "email-label": "Email",
