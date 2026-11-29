@@ -12,9 +12,9 @@ System prompt / persistent instructions for AI coding agents working on this rep
 Multi-site repo for the **Offensive Zone** ecosystem:
 
 1. **Offensive Zone** (`offensive-zone.com`) — Cybersecurity services company. Bilingual (EN/ES) React landing page with sections (hero, expertise, cyber threats, about us, team, contact form).
-2. **Mi Primera Web** (`miprimeraweb.offensive-zone.com`) — Web development services brand. Static HTML site (no React) with its own design system under `redesign/Rediseño sitio Offensive Zone/`.
+2. **Mi Primera Web** (`miprimeraweb.offensive-zone.com`) — Web development services brand. Static HTML site (no React) with its own design system. **Lives in the separate orphan branch `miprimeraweb`** (not in `main`) — see that branch's README for structure and deploy.
 
-Both sites share a **single Cloudflare Worker** for the contact form backend.
+This branch (`main`) holds only the Offensive Zone site plus the contact-form worker. Both sites share that **single Cloudflare Worker** for the contact form backend.
 
 ## Stack
 
@@ -41,14 +41,6 @@ src/
 workers/form-handler/
   src/index.js          # Cloudflare Worker: POST /  -> sends email via CF Email API
   wrangler.toml         # worker config: send_email binding (EMAIL), rate limit; optional TURNSTILE_SECRET
-redesign/
-  Rediseño sitio Offensive Zone/  # Mi Primera Web static HTML site
-    index.html          # Main HTML (uses custom design system components)
-    style-2.css         # Brand-specific CSS overrides (flare palette)
-    support.js          # dc-runtime component engine
-    image-slot.js       # Image placeholder component
-    assets/             # Icons, images for miprimeraweb
-    _ds/                # Design system (tokens, components)
 ```
 
 ## Commands
@@ -83,7 +75,7 @@ The worker at `workers/form-handler/src/index.js` supports multiple sites via th
 
 **Frontend integration:**
 - React app (`src/page/home/ContactForm.jsx`): sends `{ name, email, message }` (no `source` field — defaults to offensive-zone)
-- Mi Primera Web (`redesign/Rediseño sitio Offensive Zone/index.html`): must send `{ name, email, message, source: "miprimeraweb" }`
+- Mi Primera Web (`site/index.html` in branch `miprimeraweb`): must send `{ name, email, message, source: "miprimeraweb" }`
 
 ## Deployment (Docker build + Cloudflare Workers static assets)
 
@@ -122,31 +114,9 @@ Los archivos en `public/` se copian tal cual al `build/`. Para compartir documen
 - No instalar `wrangler` globalmente en el servidor — usar Docker cuando se necesite
 - La imagen Docker usada es `node:20-alpine` (ya disponible en el servidor)
 
-## Deployment — Mi Primera Web (Cloudflare Workers static assets)
+## Deployment — Mi Primera Web
 
-Sitio estático HTML (no React/Vite). Deploy directo de archivos estáticos.
-
-### Build (no necesita build step)
-
-El sitio ya es HTML/CSS/JS puro. No necesita compilación.
-
-### Deploy (Workers static assets, cuenta edgardo-krause)
-
-Lo sirve el Worker de assets estáticos `miprimeraweb` con custom domain `miprimeraweb.offensive-zone.com` (el DNS lo gestiona el custom domain). Subir solo los archivos del sitio: `index.html`, `style-2.css`, `support.js`, `image-slot.js`, `assets/`, `_ds/` — **no** `miprimeraweb.zip` ni `uploads/`.
-
-```bash
-rm -rf /tmp/mpw && mkdir /tmp/mpw && cd "/home/dev/Projects/web/redesign/Rediseño sitio Offensive Zone" && \
-  cp -r index.html style-2.css support.js image-slot.js assets _ds /tmp/mpw/
-docker run --rm -v /tmp/mpw:/site -w /tmp -e CLOUDFLARE_API_TOKEN=tu_token_aqui \
-  node:20-alpine sh -c "npx -y wrangler@4 deploy --name miprimeraweb --assets /site --compatibility-date 2026-11-29 --domain miprimeraweb.offensive-zone.com"
-```
-
-### Notas miprimeraweb
-
-- El sitio usa un design system custom (`_ds/`) que se carga vía `<link>` y `<script>` tags
-- El formulario debe enviar `{ name, email, message, source: "miprimeraweb" }` al worker
-- Worker URL: `https://offensive-zone-form-handler.edgardo-krause.workers.dev`
-- No hay build step — es HTML estático con componentes renderizados en client-side via `support.js`
+El sitio está en la rama huérfana `miprimeraweb` (no en `main`). Se despliega desde esa rama con `npx wrangler deploy` (Worker de assets `miprimeraweb`, custom domain `miprimeraweb.offensive-zone.com`, cuenta edgardo-krause). Detalles en el README de la rama. Lo único compartido con `main` es el worker del formulario (`workers/form-handler/`).
 
 ## Conventions to follow
 

@@ -12,7 +12,7 @@
 | Recurso | Valor |
 |---|---|
 | Sitio 1 | `offensive-zone.com` — React 18 + Vite 6 + MUI 5 (bilingual EN/ES) |
-| Sitio 2 | `miprimeraweb.offensive-zone.com` — HTML estático (`redesign/`) |
+| Sitio 2 | `miprimeraweb.offensive-zone.com` — HTML estático (rama `miprimeraweb`) |
 | Backend | Cloudflare Worker (`workers/form-handler`) — contacto por email |
 | Build | `npm run build` → `outDir "build"` (Docker `node:20-alpine`, no instalar Node en servidor) |
 | Deploy | Cloudflare Pages (Wrangler o subida manual de `build/`) |
