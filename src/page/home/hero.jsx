@@ -58,27 +58,32 @@ const Hero = () => {
           </div>
         </div>
 
-        <div className="id-card finding-card reveal">
-          <div className="finding">
-            <div className="finding-head">
-              <span className="finding-id">{t("hero.sample.id")}</span>
-              <span className="finding-sev">{t("hero.sample.severity")}</span>
-            </div>
-            <h3>{t("hero.sample.title")}</h3>
-            <dl>
-              <dt>{t("hero.sample.asset-label")}</dt>
-              <dd>{t("hero.sample.asset")}</dd>
-              <dt>{t("hero.sample.impact-label")}</dt>
-              <dd>{t("hero.sample.impact")}</dd>
-              <dt>{t("hero.sample.fix-label")}</dt>
-              <dd>{t("hero.sample.fix")}</dd>
-            </dl>
+        <div className="id-card reveal">
+          <div className="network-diagram">
+            <svg viewBox="0 0 240 300" fill="none">
+              <line x1="120" y1="50" x2="55" y2="110" stroke="var(--line)" strokeWidth="1.5" />
+              <line x1="120" y1="50" x2="190" y2="95" stroke="var(--line)" strokeWidth="1.5" />
+              <line x1="120" y1="50" x2="95" y2="170" stroke="var(--line)" strokeWidth="1.5" />
+              <line x1="55" y1="110" x2="95" y2="170" stroke="var(--line)" strokeWidth="1.5" />
+              <line x1="95" y1="170" x2="175" y2="185" stroke="var(--line)" strokeWidth="1.5" />
+              <line x1="95" y1="170" x2="45" y2="230" stroke="var(--line)" strokeWidth="1.5" />
+              <line x1="175" y1="185" x2="150" y2="250" stroke="var(--line)" strokeWidth="1.5" />
+              <line x1="45" y1="230" x2="150" y2="250" stroke="var(--line)" strokeWidth="1.5" />
+
+              <circle cx="120" cy="50" r="9" fill="var(--secure-dim)" stroke="var(--secure)" strokeWidth="1.5" />
+              <circle cx="55" cy="110" r="6" fill="var(--secure-dim)" stroke="var(--secure)" strokeWidth="1.5" />
+              <circle cx="190" cy="95" r="6" fill="var(--flare-dim)" stroke="var(--flare)" strokeWidth="1.5" />
+              <circle cx="95" cy="170" r="6" fill="var(--secure-dim)" stroke="var(--secure)" strokeWidth="1.5" />
+              <circle cx="175" cy="185" r="6" fill="var(--flare-dim)" stroke="var(--flare)" strokeWidth="1.5" />
+              <circle cx="45" cy="230" r="6" fill="var(--secure-dim)" stroke="var(--secure)" strokeWidth="1.5" />
+              <circle cx="150" cy="250" r="6" fill="var(--secure-dim)" stroke="var(--secure)" strokeWidth="1.5" />
+            </svg>
           </div>
           <div className="id-caption">
-            <span>{t("hero.sample.caption")}</span>
+            <span>{t("hero.network-caption")}</span>
             <span className="tag">
               <svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              {t("hero.sample.status")}
+              {t("hero.network-status")}
             </span>
           </div>
         </div>
