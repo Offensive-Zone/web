@@ -1,0 +1,12 @@
+{
+  // Mi Primera Web — sitio estático servido como Worker de assets
+  // en el subdominio miprimeraweb.offensive-zone.com (cuenta edgardo-krause).
+  "name": "miprimeraweb",
+  "compatibility_date": "2026-11-29",
+  "assets": { "directory": "./site" },
+  "routes": [
+    { "pattern": "miprimeraweb.offensive-zone.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}

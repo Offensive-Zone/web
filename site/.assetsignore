@@ -1,0 +1,4 @@
+# Metadatos del design system: no se sirven (tampoco estaban en el deploy original)
+_ds/*/readme.md
+_ds/*/_ds_manifest.json
+_ds/*/_adherence.oxlintrc.json
