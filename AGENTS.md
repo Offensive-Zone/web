@@ -147,7 +147,6 @@ docker run --rm -v /tmp/mpw:/site -w /tmp -e CLOUDFLARE_API_TOKEN=tu_token_aqui 
 - El formulario debe enviar `{ name, email, message, source: "miprimeraweb" }` al worker
 - Worker URL: `https://offensive-zone-form-handler.edgardo-krause.workers.dev`
 - No hay build step — es HTML estático con componentes renderizados en client-side via `support.js`
-- `deploy-miprimeraweb.sh` todavía usa Cloudflare Pages (cuenta vieja) — no usarlo; usar el comando de arriba.
 
 ## Conventions to follow
 

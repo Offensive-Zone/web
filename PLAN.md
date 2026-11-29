@@ -74,11 +74,9 @@ El worker en `workers/form-handler/src/index.js` ya soporta ambos sitios:
 - `source: "miprimeraweb"` → envía desde `noreply@miprimeraweb.offensive-zone.com`
 - Default → envía desde `sales@offensive-zone.com`
 
-### Pendiente deploy miprimeraweb
+### Deploy miprimeraweb — hecho (2026-11-29)
 
-1. Crear proyecto `miprimeraweb` en Cloudflare Dashboard → Pages
-2. Ejecutar: `./deploy-miprimeraweb.sh <CLOUDFLARE_API_TOKEN>`
-3. Configurar custom domain `miprimeraweb.offensive-zone.com` (opcional)
+Desplegado como Worker de assets estáticos `miprimeraweb` con custom domain `miprimeraweb.offensive-zone.com` en la cuenta edgardo-krause. Ver AGENTS.md → "Deployment — Mi Primera Web".
 
 ### Decisión tomada
 

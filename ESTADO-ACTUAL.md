@@ -12,9 +12,9 @@
 - Envía `{ name, email, message, source: "miprimeraweb" }`
 - Feedback visual (loading, éxito, error)
 
-### 3. Script de deploy
-- `./deploy-miprimeraweb.sh <CLOUDFLARE_API_TOKEN>`
-- Deploya a Cloudflare Pages (proyecto separado)
+### 3. Deploy
+- Worker de assets estáticos `miprimeraweb` con custom domain `miprimeraweb.offensive-zone.com` (cuenta edgardo-krause)
+- Comando en AGENTS.md → "Deployment — Mi Primera Web" (`deploy-miprimeraweb.sh` eliminado el 2026-11-29)
 
 ## Pendiente para retomar
 
