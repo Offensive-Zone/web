@@ -85,7 +85,7 @@ The worker at `workers/form-handler/src/index.js` supports multiple sites via th
 - React app (`src/page/home/ContactForm.jsx`): sends `{ name, email, message }` (no `source` field — defaults to offensive-zone)
 - Mi Primera Web (`redesign/Rediseño sitio Offensive Zone/index.html`): must send `{ name, email, message, source: "miprimeraweb" }`
 
-## Deployment (Docker build + Cloudflare Pages)
+## Deployment (Docker build + Cloudflare Workers static assets)
 
 No instalar Node ni npm en el servidor. Usar Docker para build y deploy.
 
@@ -97,19 +97,17 @@ docker run --rm -v /home/dev/Projects/web:/app -w /app node:20-alpine sh -c "npm
 
 El build queda en `/home/dev/Projects/web/build/`.
 
-### Deploy a Cloudflare Pages
+### Deploy (Workers static assets, cuenta edgardo-krause)
 
-**Opción A — Subir manualmente desde Cloudflare Dashboard:**
-1. Ir a Cloudflare Dashboard → Pages → `offensive-zone`
-2. Click "Upload assets" o "Create new deployment"
-3. Subir el directorio `build/`
+> Desde 2026-11-29 el dominio `offensive-zone.com` vive en la cuenta edgardo-krause. El sitio **no** se sirve desde Cloudflare Pages: lo sirve el Worker de assets estáticos `tiny-sun-a255` (rutas `offensive-zone.com/*` y `www.offensive-zone.com/*`). El proyecto Pages `offensive-zone` quedó en la cuenta vieja y ya no recibe tráfico del dominio.
 
-**Opción B — Deploy automático con Wrangler (requiere API token):**
+Deploy con Wrangler (correr fuera del repo para que no tome otro wrangler.toml):
 ```bash
-docker run --rm -v /home/dev/Projects/web:/app -w /app \
+docker run --rm -v /home/dev/Projects/web:/app -w /tmp \
   -e CLOUDFLARE_API_TOKEN=tu_token_aqui \
-  node:20-alpine sh -c "npm install -g wrangler && wrangler pages deploy build --project-name=offensive-zone"
+  node:20-alpine sh -c "npx -y wrangler@4 deploy --name tiny-sun-a255 --assets /app/build --compatibility-date 2026-11-29"
 ```
+Rollback: `npx wrangler rollback --name tiny-sun-a255`.
 
 ### Archivos estáticos (PDFs, docs)
 
@@ -124,7 +122,7 @@ Los archivos en `public/` se copian tal cual al `build/`. Para compartir documen
 - No instalar `wrangler` globalmente en el servidor — usar Docker cuando se necesite
 - La imagen Docker usada es `node:20-alpine` (ya disponible en el servidor)
 
-## Deployment — Mi Primera Web (Cloudflare Pages)
+## Deployment — Mi Primera Web (Cloudflare Workers static assets)
 
 Sitio estático HTML (no React/Vite). Deploy directo de archivos estáticos.
 
@@ -132,18 +130,15 @@ Sitio estático HTML (no React/Vite). Deploy directo de archivos estáticos.
 
 El sitio ya es HTML/CSS/JS puro. No necesita compilación.
 
-### Deploy a Cloudflare Pages
+### Deploy (Workers static assets, cuenta edgardo-krause)
 
-**Opción A — Subir manualmente desde Cloudflare Dashboard:**
-1. Ir a Cloudflare Dashboard → Pages → Crear proyecto → `miprimeraweb`
-2. Click "Upload assets"
-3. Subir el directorio `redesign/Rediseño sitio Offensive Zone/` (incluye index.html, assets/, _ds/, etc.)
+Lo sirve el Worker de assets estáticos `miprimeraweb` con custom domain `miprimeraweb.offensive-zone.com` (el DNS lo gestiona el custom domain). Subir solo los archivos del sitio: `index.html`, `style-2.css`, `support.js`, `image-slot.js`, `assets/`, `_ds/` — **no** `miprimeraweb.zip` ni `uploads/`.
 
-**Opción B — Deploy automático con Wrangler:**
 ```bash
-docker run --rm -v /home/dev/Projects/web:/app -w /app \
-  -e CLOUDFLARE_API_TOKEN=tu_token_aqui \
-  node:20-alpine sh -c "npm install -g wrangler && wrangler pages deploy 'redesign/Rediseño sitio Offensive Zone' --project-name=miprimeraweb"
+rm -rf /tmp/mpw && mkdir /tmp/mpw && cd "/home/dev/Projects/web/redesign/Rediseño sitio Offensive Zone" && \
+  cp -r index.html style-2.css support.js image-slot.js assets _ds /tmp/mpw/
+docker run --rm -v /tmp/mpw:/site -w /tmp -e CLOUDFLARE_API_TOKEN=tu_token_aqui \
+  node:20-alpine sh -c "npx -y wrangler@4 deploy --name miprimeraweb --assets /site --compatibility-date 2026-11-29 --domain miprimeraweb.offensive-zone.com"
 ```
 
 ### Notas miprimeraweb
@@ -152,7 +147,7 @@ docker run --rm -v /home/dev/Projects/web:/app -w /app \
 - El formulario debe enviar `{ name, email, message, source: "miprimeraweb" }` al worker
 - Worker URL: `https://offensive-zone-form-handler.edgardo-krause.workers.dev`
 - No hay build step — es HTML estático con componentes renderizados en client-side via `support.js`
-- Script de deploy: `./deploy-miprimeraweb.sh <CLOUDFLARE_API_TOKEN>`
+- `deploy-miprimeraweb.sh` todavía usa Cloudflare Pages (cuenta vieja) — no usarlo; usar el comando de arriba.
 
 ## Conventions to follow
 
