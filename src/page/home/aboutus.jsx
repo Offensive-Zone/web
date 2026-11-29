@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import Team from "./team";
+import Founder from "./founder";
 
 const AboutUs = () => {
   const { t } = useTranslation();
@@ -19,7 +19,7 @@ const AboutUs = () => {
           <span>[ <span>●</span> {t("about.coord1")} ]</span>
           <span>[ <span>●</span> {t("about.coord2")} ]</span>
         </div>
-        <Team />
+        <Founder />
       </div>
     </section>
   );
