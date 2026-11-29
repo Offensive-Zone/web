@@ -22,7 +22,7 @@ Both sites share a **single Cloudflare Worker** for the contact form backend.
 - **i18n**: `i18next` + `react-i18next` + `i18next-browser-languagedetector`, resources in `src/translations/{en,es}/global.json`
 - **Motion/UI**: `framer-motion`, `swiper`, `@tsparticles/*`
 - **Analytics**: GA4 injected manually in `src/index.jsx` (measurement id hardcoded there)
-- **Backend**: single Cloudflare Worker (`workers/form-handler`, Node-style `fetch` handler) that relays the contact form to Cloudflare Email Routing/Send API. No other backend/API.
+- **Backend**: single Cloudflare Worker (`workers/form-handler`, Node-style `fetch` handler) that relays the contact form through the native Email Sending `send_email` binding (`env.EMAIL`). No other backend/API.
 - **No test runner configured** despite `@testing-library/*` deps being present — don't assume `npm test` works without checking first.
 
 ## Structure
@@ -40,7 +40,7 @@ src/
   translations/{en,es}/global.json
 workers/form-handler/
   src/index.js          # Cloudflare Worker: POST /  -> sends email via CF Email API
-  wrangler.toml         # worker config, expects env.ACCOUNT_ID / env.CF_TOKEN (Cloudflare secrets)
+  wrangler.toml         # worker config: send_email binding (EMAIL), rate limit; optional TURNSTILE_SECRET
 redesign/
   Rediseño sitio Offensive Zone/  # Mi Primera Web static HTML site
     index.html          # Main HTML (uses custom design system components)
@@ -150,7 +150,7 @@ docker run --rm -v /home/dev/Projects/web:/app -w /app \
 
 - El sitio usa un design system custom (`_ds/`) que se carga vía `<link>` y `<script>` tags
 - El formulario debe enviar `{ name, email, message, source: "miprimeraweb" }` al worker
-- Worker URL: `https://offensive-zone-form-handler.camaguapa.workers.dev`
+- Worker URL: `https://offensive-zone-form-handler.edgardo-krause.workers.dev`
 - No hay build step — es HTML estático con componentes renderizados en client-side via `support.js`
 - Script de deploy: `./deploy-miprimeraweb.sh <CLOUDFLARE_API_TOKEN>`
 
@@ -161,7 +161,7 @@ docker run --rm -v /home/dev/Projects/web:/app -w /app \
 - All user-facing copy goes through i18next — add new strings to **both** `en/global.json` and `es/global.json`, never hardcode text in components.
 - Keep components under `src/page/home/` focused on one section each; shared/reusable pieces go in `src/components/`.
 - Worker responses always set a JSON content-type; CORS is limited to an allowlist of origins (`ALLOWED_ORIGINS`, defaults in the worker), never `*`. The worker also validates input, drops honeypot submissions (`website` field), rate-limits per IP and verifies Turnstile when `TURNSTILE_SECRET` is set — match the existing error/response shape in `workers/form-handler/src/index.js` rather than inventing a new one.
-- Secrets (`ACCOUNT_ID`, `CF_TOKEN`) are Wrangler secrets/env vars — never hardcode or commit them.
+- Email goes out via the `send_email` binding (no API token). Sender domains `offensive-zone.com` and `miprimeraweb.offensive-zone.com` must be onboarded in Email Sending, and recipients must be verified destination addresses (the account plan only sends to verified addresses). Worker lives in the edgardo-krause account. Secrets like `TURNSTILE_SECRET` are Wrangler secrets — never hardcode or commit them.
 
 ## Working agreement
 

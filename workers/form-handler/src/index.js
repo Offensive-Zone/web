@@ -4,6 +4,7 @@
 //   TO_ADDRESSES      comma-separated recipients (default below)
 //   TURNSTILE_SECRET  when set, a valid Turnstile token is required
 //   FORM_LIMITER      rate limiting binding (see wrangler.toml)
+//   EMAIL             send_email binding (see wrangler.toml)
 
 const DEFAULT_ALLOWED_ORIGINS = [
   "https://offensive-zone.com",
@@ -135,33 +136,20 @@ export default {
         }
       }
 
-      const fromConfig = source === "miprimeraweb"
-        ? { address: "noreply@miprimeraweb.offensive-zone.com", name: "Mi Primera Web" }
-        : { address: "sales@offensive-zone.com", name: "Offensive Zone" };
+      const from = source === "miprimeraweb"
+        ? { email: "noreply@miprimeraweb.offensive-zone.com", name: "Mi Primera Web" }
+        : { email: "sales@offensive-zone.com", name: "Offensive Zone" };
 
-      const body = {
-        from: fromConfig,
-        to: list(env.TO_ADDRESSES, DEFAULT_TO),
-        subject: `New contact form submission from ${name}`,
-        text: `Name: ${name}\nEmail: ${email}\nOrigin: ${origin}\n\nMessage:\n${message}`,
-        reply_to: email,
-      };
-
-      const resp = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${env.ACCOUNT_ID}/email/sending/send`,
-        {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${env.CF_TOKEN}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(body),
-        }
-      );
-
-      if (!resp.ok) {
-        const err = await resp.text();
-        console.error("Send error:", resp.status, err);
+      try {
+        await env.EMAIL.send({
+          from,
+          to: list(env.TO_ADDRESSES, DEFAULT_TO),
+          subject: `New contact form submission from ${name}`,
+          text: `Name: ${name}\nEmail: ${email}\nOrigin: ${origin}\n\nMessage:\n${message}`,
+          replyTo: email,
+        });
+      } catch (err) {
+        console.error("Send error:", err.code, err.message);
         return json({ error: "Failed to send message" }, 502, origin);
       }
 

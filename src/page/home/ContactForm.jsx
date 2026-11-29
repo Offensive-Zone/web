@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-const FORM_URL = import.meta.env.VITE_FORM_URL || "https://offensive-zone-form-handler.camaguapa.workers.dev";
+const FORM_URL = import.meta.env.VITE_FORM_URL || "https://offensive-zone-form-handler.edgardo-krause.workers.dev";
 // When set, the form shows a Cloudflare Turnstile challenge and the worker verifies it.
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
 const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
