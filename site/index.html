@@ -5,6 +5,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="./support.js"></script>
+  <!-- Cloudflare Turnstile para el formulario de contacto. La site key es pública. -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script>
+    // El formulario lo dibuja support.js en el cliente, así que el widget se monta
+    // cuando aparece #turnstileBox (y se vuelve a montar si la página se redibuja).
+    (function () {
+      var SITE_KEY = '0x4AAAAAAGdnZP7rSoiI3Gys';
+      window.__ozTurnstile = { token: '', id: null };
+      setInterval(function () {
+        var box = document.getElementById('turnstileBox');
+        if (!box || !window.turnstile || box.hasChildNodes()) return;
+        window.__ozTurnstile.token = '';
+        window.__ozTurnstile.id = window.turnstile.render(box, {
+          sitekey: SITE_KEY,
+          callback: function (token) { window.__ozTurnstile.token = token; },
+          'expired-callback': function () { window.__ozTurnstile.token = ''; },
+          'error-callback': function () { window.__ozTurnstile.token = ''; }
+        });
+      }, 500);
+    })();
+  </script>
 </head>
 
 <body>
@@ -344,6 +365,7 @@
               <textarea name="message" placeholder="Contanos sobre tu proyecto" rows="4" required
                 style="width:100%; resize:vertical; background:var(--surface-1); border:1px solid var(--border-subtle); border-radius:var(--radius-control); padding:12px 14px; font-family:var(--font-sans); font-size:15px; color:var(--text-primary); box-sizing:border-box;"></textarea>
             </div>
+            <div id="turnstileBox"></div>
             <div id="formStatus" style="display:none; padding:12px; border-radius:var(--radius-control); font-size:14px;"></div>
             <button type="submit" id="submitBtn"
               style="width:100%; padding:14px; background:var(--oz-grad-azure); border:none; border-radius:var(--radius-control); font-family:var(--font-sans); font-weight:700; font-size:15px; color:white; cursor:pointer; transition:opacity 0.2s;">
@@ -391,8 +413,18 @@ class Component extends DCLogic {
           name: formData.get('name'),
           email: formData.get('email'),
           message: formData.get('message'),
-          source: 'miprimeraweb'
+          source: 'miprimeraweb',
+          turnstileToken: (window.__ozTurnstile && window.__ozTurnstile.token) || ''
         };
+
+        if (!data.turnstileToken) {
+          statusEl.textContent = 'Complete la verificación e intente de nuevo.';
+          statusEl.style.background = 'rgba(255, 59, 71, 0.15)';
+          statusEl.style.color = '#ff3b47';
+          statusEl.style.border = '1px solid rgba(255, 59, 71, 0.3)';
+          statusEl.style.display = 'block';
+          return;
+        }
         
         submitBtn.disabled = true;
         submitBtn.textContent = 'Enviando...';
@@ -424,6 +456,11 @@ class Component extends DCLogic {
           statusEl.style.border = '1px solid rgba(255, 59, 71, 0.3)';
           statusEl.style.display = 'block';
         } finally {
+          // El token de Turnstile es de un solo uso: pedir uno nuevo.
+          if (window.turnstile && window.__ozTurnstile && window.__ozTurnstile.id !== null) {
+            window.__ozTurnstile.token = '';
+            window.turnstile.reset(window.__ozTurnstile.id);
+          }
           submitBtn.disabled = false;
           submitBtn.textContent = 'Enviar mensaje';
         }

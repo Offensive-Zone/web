@@ -27,7 +27,9 @@ Rollback: `npx wrangler rollback`.
 
 ## Formulario de contacto
 
-Envía `{ name, email, message, source: "miprimeraweb" }` a
+Envía `{ name, email, message, source: "miprimeraweb", turnstileToken }` a
 `https://offensive-zone-form-handler.edgardo-krause.workers.dev`.
 Ese worker es compartido con offensive-zone.com y vive en la rama `main` (`workers/form-handler/`).
 Los mails salen desde `noreply@miprimeraweb.offensive-zone.com`.
+
+El formulario usa Cloudflare Turnstile (widget `offensive-zone contact form`, site key pública en `site/index.html`). El worker verifica el token cuando tiene cargado el secreto `TURNSTILE_SECRET`.
