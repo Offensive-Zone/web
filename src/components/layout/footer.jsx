@@ -39,6 +39,7 @@ const Footer = () => {
             ))}
           </ul>
           <span className="footer-copy">© {year} Offensive Zone. {t("footer.copyright")}</span>
+          <span className="footer-credit">Desarrollado por <a href="https://offensivezone.com.ar" target="_blank" rel="noopener noreferrer">Offensivezone.com.ar</a></span>
         </div>
       </footer>
     </>
