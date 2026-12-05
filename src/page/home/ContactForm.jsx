@@ -1,13 +1,62 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-const FORM_URL = "https://offensive-zone-form-handler.camaguapa.workers.dev";
+const FORM_URL = import.meta.env.VITE_FORM_URL || "https://offensive-zone-form-handler.edgardo-krause.workers.dev";
+// When set, the form shows a Cloudflare Turnstile challenge and the worker verifies it.
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
+const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EMPTY_FORM = { name: "", email: "", message: "", website: "" };
 
 const ContactForm = () => {
   const { t } = useTranslation();
-  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const [formData, setFormData] = useState(EMPTY_FORM);
   const [status, setStatus] = useState({ type: "", message: "" });
   const [loading, setLoading] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileBox = useRef(null);
+  const turnstileId = useRef(null);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY) return undefined;
+
+    const render = () => {
+      if (!turnstileBox.current || turnstileId.current !== null || !window.turnstile) return;
+      turnstileId.current = window.turnstile.render(turnstileBox.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: "dark",
+        callback: (token) => setTurnstileToken(token),
+        "expired-callback": () => setTurnstileToken(""),
+        "error-callback": () => setTurnstileToken(""),
+      });
+    };
+
+    if (window.turnstile) {
+      render();
+    } else {
+      let script = document.querySelector(`script[src="${TURNSTILE_SRC}"]`);
+      if (!script) {
+        script = document.createElement("script");
+        script.src = TURNSTILE_SRC;
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", render);
+    }
+
+    return () => {
+      if (turnstileId.current !== null && window.turnstile) {
+        window.turnstile.remove(turnstileId.current);
+        turnstileId.current = null;
+      }
+    };
+  }, []);
+
+  const resetTurnstile = () => {
+    setTurnstileToken("");
+    if (turnstileId.current !== null && window.turnstile) window.turnstile.reset(turnstileId.current);
+  };
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -15,21 +64,40 @@ const ContactForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setStatus({ type: "", message: "" });
+
+    const payload = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      message: formData.message.trim(),
+      website: formData.website,
+    };
+    if (!payload.name || !payload.message || !EMAIL_RE.test(payload.email)) {
+      setStatus({ type: "error", message: t("contact.invalid") });
+      return;
+    }
+    if (TURNSTILE_SITE_KEY) {
+      if (!turnstileToken) {
+        setStatus({ type: "error", message: t("contact.verify") });
+        return;
+      }
+      payload.turnstileToken = turnstileToken;
+    }
+
+    setLoading(true);
 
     try {
       const res = await fetch(FORM_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
 
       if (res.ok) {
         setStatus({ type: "success", message: t("contact.success") });
-        setFormData({ name: "", email: "", message: "" });
+        setFormData(EMPTY_FORM);
       } else {
         console.error("Contact form error:", data.error);
         setStatus({ type: "error", message: t("contact.error") });
@@ -38,6 +106,7 @@ const ContactForm = () => {
       console.error("Contact form network error:", err);
       setStatus({ type: "error", message: t("contact.network-error") });
     } finally {
+      resetTurnstile();
       setLoading(false);
     }
   };
@@ -62,6 +131,8 @@ const ContactForm = () => {
                 placeholder={t("contact.name-placeholder")}
                 value={formData.name}
                 onChange={handleChange}
+                maxLength={100}
+                autoComplete="name"
                 required
               />
             </div>
@@ -74,6 +145,8 @@ const ContactForm = () => {
                 placeholder={t("contact.email-placeholder")}
                 value={formData.email}
                 onChange={handleChange}
+                maxLength={254}
+                autoComplete="email"
                 required
               />
             </div>
@@ -85,9 +158,24 @@ const ContactForm = () => {
                 placeholder={t("contact.message-placeholder")}
                 value={formData.message}
                 onChange={handleChange}
+                maxLength={5000}
                 required
               />
             </div>
+            {/* Honeypot: hidden from people, bots fill it and the worker drops the message. */}
+            <div className="hp-field" aria-hidden="true">
+              <label htmlFor="website">Website</label>
+              <input
+                id="website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={formData.website}
+                onChange={handleChange}
+              />
+            </div>
+            {TURNSTILE_SITE_KEY && <div className="turnstile-box" ref={turnstileBox} />}
             <button type="submit" className="btn btn-flare" disabled={loading}>
               {loading ? t("contact.sending") : t("contact.send")}
             </button>

@@ -1,3 +1,25 @@
 name = "offensive-zone-form-handler"
 main = "src/index.js"
 compatibility_date = "2026-05-21"
+
+# Email goes out through the native Email Sending binding (no API token).
+# Sender domains must be onboarded in this account:
+#   wrangler email sending enable offensive-zone.com
+#   wrangler email sending enable miprimeraweb.offensive-zone.com
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["sales@offensive-zone.com", "noreply@miprimeraweb.offensive-zone.com"]
+
+# Secrets (set with `wrangler secret put`, never commit them):
+#   TURNSTILE_SECRET       optional; when set, the form requires a Turnstile token
+#
+# Optional vars: ALLOWED_ORIGINS, TO_ADDRESSES (comma-separated).
+
+# Max 5 submissions per minute per IP.
+[[ratelimits]]
+name = "FORM_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60

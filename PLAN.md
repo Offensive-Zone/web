@@ -34,7 +34,7 @@ Extraído 1:1 del bundle JS actual — hero, "Nosotros", 4 servicios, "por qué 
 - Segunda imagen placeholder en "Nosotros" (equipo/oficina).
 - `TODO: backend` en `script.js` — formulario solo simula envío, falta conectar a backend real.
 
-## Archivos recibidos (en `redesign/`)
+## Archivos recibidos (antes en `redesign/`; el sitio ahora vive en la rama `miprimeraweb`)
 
 - [x] `index.html` — 362 líneas, todas las secciones descritas abajo confirmadas presentes
 - [x] `style.css`
@@ -66,7 +66,7 @@ Todo coincide con el resumen de la sesión externa — nada roto ni faltante a s
 ### Sitios en el repo
 
 1. **Offensive Zone** (`offensive-zone.com`) — React + Vite, en producción
-2. **Mi Primera Web** (`miprimeraweb.offensive-zone.com`) — HTML estático en `redesign/Rediseño sitio Offensive Zone/`
+2. **Mi Primera Web** (`miprimeraweb.offensive-zone.com`) — HTML estático en la rama `miprimeraweb`
 
 ### Worker multi-sitio
 
@@ -74,11 +74,9 @@ El worker en `workers/form-handler/src/index.js` ya soporta ambos sitios:
 - `source: "miprimeraweb"` → envía desde `noreply@miprimeraweb.offensive-zone.com`
 - Default → envía desde `sales@offensive-zone.com`
 
-### Pendiente deploy miprimeraweb
+### Deploy miprimeraweb — hecho (2026-11-29)
 
-1. Crear proyecto `miprimeraweb` en Cloudflare Dashboard → Pages
-2. Ejecutar: `./deploy-miprimeraweb.sh <CLOUDFLARE_API_TOKEN>`
-3. Configurar custom domain `miprimeraweb.offensive-zone.com` (opcional)
+Desplegado como Worker de assets estáticos `miprimeraweb` con custom domain `miprimeraweb.offensive-zone.com` en la cuenta edgardo-krause. Ver AGENTS.md → "Deployment — Mi Primera Web".
 
 ### Decisión tomada
 

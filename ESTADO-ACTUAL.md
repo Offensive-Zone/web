@@ -8,19 +8,17 @@
 - Worker soporta `source: "miprimeraweb"` vs default (offensive-zone)
 
 ### 2. Formulario miprimeraweb
-- Form en `redesign/Rediseño sitio Offensive Zone/index.html` conectado al worker
+- Form en `site/index.html` (rama `miprimeraweb`) conectado al worker
 - Envía `{ name, email, message, source: "miprimeraweb" }`
 - Feedback visual (loading, éxito, error)
 
-### 3. Script de deploy
-- `./deploy-miprimeraweb.sh <CLOUDFLARE_API_TOKEN>`
-- Deploya a Cloudflare Pages (proyecto separado)
+### 3. Deploy
+- Worker de assets estáticos `miprimeraweb` con custom domain `miprimeraweb.offensive-zone.com` (cuenta edgardo-krause)
+- Se despliega desde la rama `miprimeraweb` (`npx wrangler deploy`) (`deploy-miprimeraweb.sh` eliminado el 2026-11-29)
 
 ## Pendiente para retomar
 
-1. **Deploy miprimeraweb**: Crear proyecto en Cloudflare y ejecutar script
-2. **Custom domain**: Configurar `miprimeraweb.offensive-zone.com` en Cloudflare
-3. **Verificar worker**: Confirmar que recibe el campo `source` correctamente
+Nada pendiente de miprimeraweb (2026-11-29): desplegado en `miprimeraweb.offensive-zone.com` desde la rama `miprimeraweb`, y el worker recibe `source` y envía correctamente.
 
 ## Archivos modificados
 

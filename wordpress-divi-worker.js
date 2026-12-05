@@ -4,7 +4,7 @@
 
 <script>
 (function() {
-  var WORKER_URL = 'https://offensive-zone-form-handler.camaguapa.workers.dev';
+  var WORKER_URL = 'https://offensive-zone-form-handler.edgardo-krause.workers.dev';
 
   document.addEventListener('DOMContentLoaded', function() {
     var forms = document.querySelectorAll('.et_pb_contact_form');

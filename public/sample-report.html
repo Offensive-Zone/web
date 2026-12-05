@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sample Penetration Test Report | Offensive Zone</title>
+<style>
+  :root{
+    --ink:#0A0D12; --text:#1B2230; --muted:#5A6475; --line:#D9DEE7; --soft:#F4F6F9;
+    --flare:#E0481C; --crit:#B3261E; --high:#D9621B; --med:#B58A00; --low:#2F6FB5; --ok:#1E8E69;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:#E9ECF1; color:var(--text); font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  .page{max-width:860px; margin:32px auto; background:#fff; padding:56px 64px; border:1px solid var(--line)}
+  @media (max-width:700px){ .page{margin:0; padding:32px 20px; border:none} }
+  .banner{background:var(--ink); color:#fff; font:600 12px/1.4 ui-monospace,Menlo,monospace; letter-spacing:.06em; text-align:center; padding:10px 16px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .kicker{font:600 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.1em; color:var(--flare); text-transform:uppercase}
+  h1{font-size:32px; line-height:1.2; margin:14px 0 6px; color:var(--ink)}
+  h2{font-size:20px; margin:44px 0 12px; padding-bottom:8px; border-bottom:2px solid var(--ink); color:var(--ink)}
+  h3{font-size:16px; margin:0 0 4px; color:var(--ink)}
+  p{margin:0 0 12px}
+  .meta{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 32px; margin-top:28px; padding:20px; background:var(--soft); border:1px solid var(--line)}
+  @media (max-width:600px){ .meta{grid-template-columns:1fr} }
+  .meta dt{font:600 11px/1 ui-monospace,Menlo,monospace; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; margin-bottom:4px}
+  .meta dd{margin:0}
+  .counts{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0}
+  @media (max-width:600px){ .counts{grid-template-columns:repeat(2,1fr)} }
+  .count{border:1px solid var(--line); border-top:4px solid; padding:14px; text-align:center}
+  .count b{display:block; font-size:28px; line-height:1.1; color:var(--ink)}
+  .count span{font:600 11px/1 ui-monospace,Menlo,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+  .tablewrap{overflow-x:auto}
+  table{width:100%; border-collapse:collapse; font-size:14px; min-width:560px}
+  th{font:600 11px/1 ui-monospace,Menlo,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-align:left; padding:10px 8px; border-bottom:2px solid var(--ink)}
+  td{padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top}
+  .sev{display:inline-block; font:700 11px/1 ui-monospace,Menlo,monospace; letter-spacing:.06em; color:#fff; padding:5px 8px; border-radius:2px; white-space:nowrap}
+  .crit{background:var(--crit)} .high{background:var(--high)} .med{background:var(--med)} .low{background:var(--low)}
+  .b-crit{border-top-color:var(--crit)} .b-high{border-top-color:var(--high)} .b-med{border-top-color:var(--med)} .b-low{border-top-color:var(--low)}
+  .ok{color:var(--ok); font-weight:600; white-space:nowrap}
+  .finding{border:1px solid var(--line); margin:20px 0; break-inside:avoid}
+  .finding header{display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:14px 18px; background:var(--soft); border-bottom:1px solid var(--line)}
+  .finding header .id{font:600 12px/1 ui-monospace,Menlo,monospace; color:var(--muted)}
+  .finding .body{padding:18px}
+  .finding h4{font:600 11px/1 ui-monospace,Menlo,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:18px 0 6px}
+  .finding h4:first-child{margin-top:0}
+  pre{background:var(--ink); color:#D7DCE5; padding:14px 16px; overflow-x:auto; font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace; margin:0 0 12px; border-radius:2px}
+  ol,ul{margin:0 0 12px; padding-left:20px}
+  footer{margin-top:48px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:13px}
+  a{color:var(--flare)}
+  @media print{ body{background:#fff} .page{border:none; margin:0; padding:0; max-width:none} .banner{display:none} }
+</style>
+</head>
+<body>
+<div class="banner">SAMPLE REPORT · FICTIONAL COMPANY AND DATA · FOR ILLUSTRATION ONLY</div>
+<div class="page">
+
+  <div class="kicker">Offensive Zone · Penetration Test Report</div>
+  <h1>Web Application and API Penetration Test</h1>
+  <p>Prepared for <strong>Northpeak Payments, Inc.</strong> (fictional) in support of its SOC 2 Type II audit.</p>
+
+  <dl class="meta">
+    <div><dt>Scope</dt><dd>Customer dashboard (app.northpeak.example) and REST API v2</dd></div>
+    <div><dt>Approach</dt><dd>Manual, grey-box, three user roles</dd></div>
+    <div><dt>Testing window</dt><dd>10 business days</dd></div>
+    <div><dt>Retest</dt><dd>Completed. All findings verified closed.</dd></div>
+    <div><dt>Standards</dt><dd>OWASP ASVS 4.0, OWASP API Security Top 10</dd></div>
+    <div><dt>Report version</dt><dd>2.0 (post-retest)</dd></div>
+  </dl>
+
+  <h2>1. Executive summary</h2>
+  <p>Offensive Zone tested the Northpeak customer dashboard and its API from the perspective of an external attacker and of an authenticated customer. The goal was to find out whether one customer could reach another customer's data, and whether an attacker could take over accounts or the underlying infrastructure.</p>
+  <p>We found <strong>7 issues</strong>. The most serious one let any logged-in customer read invoices that belong to other companies by changing a number in a request. A second issue let an attacker make the server call internal cloud services and obtain temporary AWS credentials. Both were fixed during the engagement and confirmed closed in the retest.</p>
+  <p>After remediation, we found no remaining way for a customer or an external attacker to access data outside their own account within the tested scope.</p>
+
+  <div class="counts">
+    <div class="count b-crit"><b>1</b><span>Critical</span></div>
+    <div class="count b-high"><b>2</b><span>High</span></div>
+    <div class="count b-med"><b>3</b><span>Medium</span></div>
+    <div class="count b-low"><b>1</b><span>Low</span></div>
+  </div>
+
+  <h2>2. Findings overview</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>ID</th><th>Finding</th><th>Severity</th><th>CVSS</th><th>Retest</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">OZ-001</td><td>Cross-tenant invoice access (IDOR)</td><td><span class="sev crit">CRITICAL</span></td><td>9.1</td><td class="ok">✓ Closed</td></tr>
+      <tr><td class="mono">OZ-002</td><td>SSRF in webhook tester exposes cloud credentials</td><td><span class="sev high">HIGH</span></td><td>8.6</td><td class="ok">✓ Closed</td></tr>
+      <tr><td class="mono">OZ-003</td><td>Stored XSS in company display name</td><td><span class="sev high">HIGH</span></td><td>7.6</td><td class="ok">✓ Closed</td></tr>
+      <tr><td class="mono">OZ-004</td><td>Password reset tokens do not expire</td><td><span class="sev med">MEDIUM</span></td><td>6.5</td><td class="ok">✓ Closed</td></tr>
+      <tr><td class="mono">OZ-005</td><td>No rate limit on login and MFA endpoints</td><td><span class="sev med">MEDIUM</span></td><td>5.9</td><td class="ok">✓ Closed</td></tr>
+      <tr><td class="mono">OZ-006</td><td>Role change is not enforced server-side for "viewer"</td><td><span class="sev med">MEDIUM</span></td><td>5.4</td><td class="ok">✓ Closed</td></tr>
+      <tr><td class="mono">OZ-007</td><td>Verbose stack traces in API error responses</td><td><span class="sev low">LOW</span></td><td>3.7</td><td class="ok">✓ Closed</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>3. Detailed findings (excerpt)</h2>
+
+  <section class="finding">
+    <header><span class="id">OZ-001</span><span class="sev crit">CRITICAL · CVSS 9.1</span><h3>Cross-tenant invoice access (IDOR)</h3></header>
+    <div class="body">
+      <h4>What we found</h4>
+      <p>The invoice endpoint checks that the caller is logged in, but not that the invoice belongs to the caller's company. Invoice IDs are sequential, so any customer can download every invoice on the platform.</p>
+      <h4>Evidence</h4>
+<pre>GET /api/v2/invoices/48213/pdf HTTP/1.1
+Host: api.northpeak.example
+Authorization: Bearer &lt;token of user in tenant A&gt;
+
+HTTP/1.1 200 OK
+Content-Type: application/pdf
+X-Tenant-Id: 7c1e…   ← tenant B</pre>
+      <p>We requested 50 consecutive IDs with a tenant A account. 46 returned invoices from other tenants, including names, addresses and the last four digits of bank accounts.</p>
+      <h4>Business impact</h4>
+      <p>Any customer can read the billing data of all other customers. This is a reportable data exposure and a direct failure of SOC 2 CC6.1 (logical access).</p>
+      <h4>Remediation</h4>
+      <ol>
+        <li>Enforce a tenant check in the data access layer, so every invoice query is filtered by the caller's tenant ID.</li>
+        <li>Add an automated test that requests another tenant's invoice and expects <span class="mono">404</span>.</li>
+        <li>Review the other object endpoints (payouts, statements, exports) for the same pattern. We tested them and found them correctly protected.</li>
+      </ol>
+      <h4>Retest result</h4>
+      <p class="ok">✓ Closed. The same request now returns 404 for invoices outside the caller's tenant.</p>
+    </div>
+  </section>
+
+  <section class="finding">
+    <header><span class="id">OZ-002</span><span class="sev high">HIGH · CVSS 8.6</span><h3>SSRF in webhook tester exposes cloud credentials</h3></header>
+    <div class="body">
+      <h4>What we found</h4>
+      <p>The "Send test webhook" feature makes the server request any URL the user provides and shows the response. It can be pointed at the cloud metadata service, which returns temporary AWS credentials for the application's role.</p>
+      <h4>Evidence</h4>
+<pre>POST /api/v2/webhooks/test HTTP/1.1
+{"url":"http://169.254.169.254/latest/meta-data/iam/security-credentials/app-prod"}
+
+HTTP/1.1 200 OK
+{"status":200,"body":"{ \"AccessKeyId\": \"ASIA…[redacted]\", \"SecretAccessKey\": \"[redacted]\", … }"}</pre>
+      <p>With these credentials we listed the application's S3 buckets. We stopped there and did not read customer objects, as agreed in the rules of engagement.</p>
+      <h4>Business impact</h4>
+      <p>An authenticated attacker can act as the application inside AWS, with read access to its storage buckets and queues.</p>
+      <h4>Remediation</h4>
+      <ol>
+        <li>Require IMDSv2 on all instances and set the hop limit to 1.</li>
+        <li>Resolve the webhook URL server-side and reject private, loopback and link-local addresses. Re-check after redirects.</li>
+        <li>Send webhooks from an isolated egress service with no IAM role attached.</li>
+      </ol>
+      <h4>Retest result</h4>
+      <p class="ok">✓ Closed. Internal addresses are rejected, IMDSv2 is enforced, and the exposed credentials were rotated.</p>
+    </div>
+  </section>
+
+  <p><em>The full report includes the same level of detail for every finding.</em></p>
+
+  <h2>4. Methodology</h2>
+  <ul>
+    <li><strong>Reconnaissance.</strong> Map the application, API endpoints, roles and trust boundaries.</li>
+    <li><strong>Active assessment.</strong> Manual testing of authentication, authorization, input handling, business logic and cloud integration, supported by tooling.</li>
+    <li><strong>Reporting.</strong> Findings rated with CVSS 3.1 and prioritized by business risk, each with reproduction steps and remediation.</li>
+    <li><strong>Retest.</strong> Every finding is retested after the fix and its status recorded in this report.</li>
+  </ul>
+
+  <h2>5. Attestation</h2>
+  <p>Offensive Zone performed a manual penetration test of the systems listed in the scope. All findings identified during the engagement were remediated by Northpeak Payments and verified closed by Offensive Zone in the retest. A signed attestation letter is provided separately for auditors and customers.</p>
+
+  <footer>
+    Offensive Zone · <a href="https://offensive-zone.com">offensive-zone.com</a><br>
+    This is a sample. Northpeak Payments, Inc. is a fictional company. Hosts, identifiers and data shown here are invented for illustration.
+  </footer>
+</div>
+</body>
+</html>

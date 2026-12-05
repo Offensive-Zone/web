@@ -26,3 +26,6 @@ yarn-error.log*
 # raw brand assets / downloads, not part of the app source
 /docs
 
+
+# Wrangler local state
+.wrangler/

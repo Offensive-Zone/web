@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 
 const cards = [
-  { key: "proactive", icon: <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" strokeLinejoin="round" /> },
-  { key: "confidentiality", icon: <path d="M12 3 4 6.5v5c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-5L12 3Z" strokeLinejoin="round" /> },
-  { key: "premium", icon: <path d="m12 2 2.9 6.3 6.9.7-5.2 4.6 1.6 6.8L12 16.9 5.8 20.4l1.6-6.8L2.2 9l6.9-.7L12 2Z" strokeLinejoin="round" /> },
+  { key: "evidence", icon: <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" strokeLinejoin="round" /> },
+  { key: "led", icon: <path d="M12 3 4 6.5v5c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-5L12 3Z" strokeLinejoin="round" /> },
+  { key: "retest", icon: <path d="m12 2 2.9 6.3 6.9.7-5.2 4.6 1.6 6.8L12 16.9 5.8 20.4l1.6-6.8L2.2 9l6.9-.7L12 2Z" strokeLinejoin="round" /> },
 ];
 
 const WhyChooseUs = () => {

@@ -12,9 +12,9 @@ System prompt / persistent instructions for AI coding agents working on this rep
 Multi-site repo for the **Offensive Zone** ecosystem:
 
 1. **Offensive Zone** (`offensive-zone.com`) — Cybersecurity services company. Bilingual (EN/ES) React landing page with sections (hero, expertise, cyber threats, about us, team, contact form).
-2. **Mi Primera Web** (`miprimeraweb.offensive-zone.com`) — Web development services brand. Static HTML site (no React) with its own design system under `redesign/Rediseño sitio Offensive Zone/`.
+2. **Mi Primera Web** (`miprimeraweb.offensive-zone.com`) — Web development services brand. Static HTML site (no React) with its own design system. **Lives in the separate orphan branch `miprimeraweb`** (not in `main`) — see that branch's README for structure and deploy.
 
-Both sites share a **single Cloudflare Worker** for the contact form backend.
+This branch (`main`) holds only the Offensive Zone site plus the contact-form worker. Both sites share that **single Cloudflare Worker** for the contact form backend.
 
 ## Stack
 
@@ -22,7 +22,7 @@ Both sites share a **single Cloudflare Worker** for the contact form backend.
 - **i18n**: `i18next` + `react-i18next` + `i18next-browser-languagedetector`, resources in `src/translations/{en,es}/global.json`
 - **Motion/UI**: `framer-motion`, `swiper`, `@tsparticles/*`
 - **Analytics**: GA4 injected manually in `src/index.jsx` (measurement id hardcoded there)
-- **Backend**: single Cloudflare Worker (`workers/form-handler`, Node-style `fetch` handler) that relays the contact form to Cloudflare Email Routing/Send API. No other backend/API.
+- **Backend**: single Cloudflare Worker (`workers/form-handler`, Node-style `fetch` handler) that relays the contact form through the native Email Sending `send_email` binding (`env.EMAIL`). No other backend/API.
 - **No test runner configured** despite `@testing-library/*` deps being present — don't assume `npm test` works without checking first.
 
 ## Structure
@@ -40,15 +40,7 @@ src/
   translations/{en,es}/global.json
 workers/form-handler/
   src/index.js          # Cloudflare Worker: POST /  -> sends email via CF Email API
-  wrangler.toml         # worker config, expects env.ACCOUNT_ID / env.CF_TOKEN (Cloudflare secrets)
-redesign/
-  Rediseño sitio Offensive Zone/  # Mi Primera Web static HTML site
-    index.html          # Main HTML (uses custom design system components)
-    style-2.css         # Brand-specific CSS overrides (flare palette)
-    support.js          # dc-runtime component engine
-    image-slot.js       # Image placeholder component
-    assets/             # Icons, images for miprimeraweb
-    _ds/                # Design system (tokens, components)
+  wrangler.toml         # worker config: send_email binding (EMAIL), rate limit; optional TURNSTILE_SECRET
 ```
 
 ## Commands
@@ -83,9 +75,9 @@ The worker at `workers/form-handler/src/index.js` supports multiple sites via th
 
 **Frontend integration:**
 - React app (`src/page/home/ContactForm.jsx`): sends `{ name, email, message }` (no `source` field — defaults to offensive-zone)
-- Mi Primera Web (`redesign/Rediseño sitio Offensive Zone/index.html`): must send `{ name, email, message, source: "miprimeraweb" }`
+- Mi Primera Web (`site/index.html` in branch `miprimeraweb`): must send `{ name, email, message, source: "miprimeraweb" }`
 
-## Deployment (Docker build + Cloudflare Pages)
+## Deployment (Docker build + Cloudflare Workers static assets)
 
 No instalar Node ni npm en el servidor. Usar Docker para build y deploy.
 
@@ -97,19 +89,17 @@ docker run --rm -v /home/dev/Projects/web:/app -w /app node:20-alpine sh -c "npm
 
 El build queda en `/home/dev/Projects/web/build/`.
 
-### Deploy a Cloudflare Pages
+### Deploy (Workers static assets, cuenta edgardo-krause)
 
-**Opción A — Subir manualmente desde Cloudflare Dashboard:**
-1. Ir a Cloudflare Dashboard → Pages → `offensive-zone`
-2. Click "Upload assets" o "Create new deployment"
-3. Subir el directorio `build/`
+> Desde 2026-11-29 el dominio `offensive-zone.com` vive en la cuenta edgardo-krause. El sitio **no** se sirve desde Cloudflare Pages: lo sirve el Worker de assets estáticos `tiny-sun-a255` (rutas `offensive-zone.com/*` y `www.offensive-zone.com/*`). El proyecto Pages `offensive-zone` quedó en la cuenta vieja y ya no recibe tráfico del dominio.
 
-**Opción B — Deploy automático con Wrangler (requiere API token):**
+Deploy con Wrangler (correr fuera del repo para que no tome otro wrangler.toml):
 ```bash
-docker run --rm -v /home/dev/Projects/web:/app -w /app \
+docker run --rm -v /home/dev/Projects/web:/app -w /tmp \
   -e CLOUDFLARE_API_TOKEN=tu_token_aqui \
-  node:20-alpine sh -c "npm install -g wrangler && wrangler pages deploy build --project-name=offensive-zone"
+  node:20-alpine sh -c "npx -y wrangler@4 deploy --name tiny-sun-a255 --assets /app/build --compatibility-date 2026-11-29"
 ```
+Rollback: `npx wrangler rollback --name tiny-sun-a255`.
 
 ### Archivos estáticos (PDFs, docs)
 
@@ -124,35 +114,9 @@ Los archivos en `public/` se copian tal cual al `build/`. Para compartir documen
 - No instalar `wrangler` globalmente en el servidor — usar Docker cuando se necesite
 - La imagen Docker usada es `node:20-alpine` (ya disponible en el servidor)
 
-## Deployment — Mi Primera Web (Cloudflare Pages)
+## Deployment — Mi Primera Web
 
-Sitio estático HTML (no React/Vite). Deploy directo de archivos estáticos.
-
-### Build (no necesita build step)
-
-El sitio ya es HTML/CSS/JS puro. No necesita compilación.
-
-### Deploy a Cloudflare Pages
-
-**Opción A — Subir manualmente desde Cloudflare Dashboard:**
-1. Ir a Cloudflare Dashboard → Pages → Crear proyecto → `miprimeraweb`
-2. Click "Upload assets"
-3. Subir el directorio `redesign/Rediseño sitio Offensive Zone/` (incluye index.html, assets/, _ds/, etc.)
-
-**Opción B — Deploy automático con Wrangler:**
-```bash
-docker run --rm -v /home/dev/Projects/web:/app -w /app \
-  -e CLOUDFLARE_API_TOKEN=tu_token_aqui \
-  node:20-alpine sh -c "npm install -g wrangler && wrangler pages deploy 'redesign/Rediseño sitio Offensive Zone' --project-name=miprimeraweb"
-```
-
-### Notas miprimeraweb
-
-- El sitio usa un design system custom (`_ds/`) que se carga vía `<link>` y `<script>` tags
-- El formulario debe enviar `{ name, email, message, source: "miprimeraweb" }` al worker
-- Worker URL: `https://offensive-zone-form-handler.camaguapa.workers.dev`
-- No hay build step — es HTML estático con componentes renderizados en client-side via `support.js`
-- Script de deploy: `./deploy-miprimeraweb.sh <CLOUDFLARE_API_TOKEN>`
+El sitio está en la rama huérfana `miprimeraweb` (no en `main`). Se despliega desde esa rama con `npx wrangler deploy` (Worker de assets `miprimeraweb`, custom domain `miprimeraweb.offensive-zone.com`, cuenta edgardo-krause). Detalles en el README de la rama. Lo único compartido con `main` es el worker del formulario (`workers/form-handler/`).
 
 ## Conventions to follow
 
@@ -160,8 +124,8 @@ docker run --rm -v /home/dev/Projects/web:/app -w /app \
 - MUI `sx` prop / theme for styling; no CSS-in-JS libs beyond emotion (already MUI's dependency), keep `src/index.css` minimal/global-only.
 - All user-facing copy goes through i18next — add new strings to **both** `en/global.json` and `es/global.json`, never hardcode text in components.
 - Keep components under `src/page/home/` focused on one section each; shared/reusable pieces go in `src/components/`.
-- Worker responses always set CORS headers (`Access-Control-Allow-Origin: *`) and a JSON content-type — match the existing error/response shape in `workers/form-handler/src/index.js` rather than inventing a new one.
-- Secrets (`ACCOUNT_ID`, `CF_TOKEN`) are Wrangler secrets/env vars — never hardcode or commit them.
+- Worker responses always set a JSON content-type; CORS is limited to an allowlist of origins (`ALLOWED_ORIGINS`, defaults in the worker), never `*`. The worker also validates input, drops honeypot submissions (`website` field), rate-limits per IP and verifies Turnstile when `TURNSTILE_SECRET` is set — match the existing error/response shape in `workers/form-handler/src/index.js` rather than inventing a new one.
+- Email goes out via the `send_email` binding (no API token). Sender domains `offensive-zone.com` and `miprimeraweb.offensive-zone.com` must be onboarded in Email Sending, and recipients must be verified destination addresses (the account plan only sends to verified addresses). Worker lives in the edgardo-krause account. Secrets like `TURNSTILE_SECRET` are Wrangler secrets — never hardcode or commit them.
 
 ## Working agreement
 
