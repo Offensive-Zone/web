@@ -1,0 +1,9 @@
+name = "offensive-zone-mail-forward"
+main = "src/index.js"
+compatibility_date = "2026-11-29"
+workers_dev = false
+preview_urls = false
+
+# Email Worker. It has no HTTP route: it is attached to an address in
+# Email Service > Email Routing > Routing rules ("Send to a Worker").
+# Optional var: FORWARD_TO (comma-separated verified destination addresses).
