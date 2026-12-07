@@ -123,7 +123,10 @@ button{font-family:inherit}
   background:var(--flare);
   display:inline-block;
 }
-.eyebrow .dim{color:var(--muted-dim)}
+.eyebrow .dim{color:var(--muted-dim);white-space:nowrap}
+/* On narrow screens the label wraps onto a second line instead of
+   splitting into two squeezed columns. */
+.eyebrow{flex-wrap:wrap;row-gap:4px}
 
 h1,h2,h3,h4{
   font-family:var(--display);
