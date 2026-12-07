@@ -166,6 +166,11 @@
         "cta-text": "Cuéntanos qué necesitas probar. Respondemos dentro de 24 horas hábiles.",
         "copyright": "Todos los derechos reservados."
     },
+    "otrosSitios": {
+        "titulo": "Otros sitios",
+        "creaInstituto": "Instituto Crea",
+        "vincentEnglish": "Vincent Inglés y Arte"
+    },
     "contact": {
         "eyebrow-sector": "SECTOR_06 //",
         "eyebrow-label": "CONTACTO",

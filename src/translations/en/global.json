@@ -166,6 +166,11 @@
         "cta-text": "Tell us what you need tested. We reply within 24 business hours.",
         "copyright": "All rights reserved."
     },
+    "otrosSitios": {
+        "titulo": "Other sites",
+        "creaInstituto": "Crea Institute",
+        "vincentEnglish": "Vincent English & Art"
+    },
     "contact": {
         "eyebrow-sector": "SECTOR_06 //",
         "eyebrow-label": "CONTACT",

@@ -38,6 +38,13 @@ const Footer = () => {
               <li key={item.to}><a href={`#${item.to}`}>{item.label}</a></li>
             ))}
           </ul>
+          <div style={{ marginTop: "1.5rem", paddingTop: "1rem", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+            <span style={{ display: "block", fontSize: "0.75rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.5rem", color: "var(--ink-muted, #888)" }}>{t("otrosSitios.titulo")}</span>
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+              <li><a href="https://prueba.offensive-zone.com/crea-instituto/" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>{t("otrosSitios.creaInstituto")}</a></li>
+              <li><a href="https://prueba.offensive-zone.com/vincent-english-institute/" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>{t("otrosSitios.vincentEnglish")}</a></li>
+            </ul>
+          </div>
           <span className="footer-copy">© {year} Offensive Zone. {t("footer.copyright")}</span>
           <span className="footer-credit">Desarrollado por <a href="https://offensivezone.com.ar" target="_blank" rel="noopener noreferrer">Offensivezone.com.ar</a></span>
         </div>
